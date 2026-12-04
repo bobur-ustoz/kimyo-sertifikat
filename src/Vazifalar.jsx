@@ -42,9 +42,10 @@ export default function Vazifalar({ session, setTab }) {
   const [i, setI] = useState(0);
   const [busy, setBusy] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [mashqlar, setMashqlar] = useState([]);  // qayta ishlanadigan masala turlari ("Mashq qilish kerak")
   const [reja, setReja] = useState(null);        // shaxsiy reja: mavzular va qayerda turgani (pullik o'quvchilarda)
 
-  const yukla = () => call(session, { action: "vazifa-royxat" }).then((d) => setRoyxat(d.vazifalar)).catch((e) => { setErr(e.message); setRoyxat([]); });
+  const yukla = () => call(session, { action: "vazifa-royxat" }).then((d) => { setRoyxat(d.vazifalar); setMashqlar(d.mashqlar || []); }).catch((e) => { setErr(e.message); setRoyxat([]); });
   useEffect(() => { if (session) { yukla(); call(session, { action: "vazifa-reja" }).then((d) => setReja(d.kirish ? "kirish" : d.mavzular || null)).catch(() => {}); } }, [session?.user?.id]);
 
   if (!session) return (
@@ -98,6 +99,7 @@ export default function Vazifalar({ session, setTab }) {
                   <span style={{ color: C.textMid }}>Siz: <b style={{ color: t.togri ? C.ok : C.danger }}>{t.tanlangan ? `${t.tanlangan}) ${q[`option_${t.tanlangan.toLowerCase()}`]}` : "javob berilmagan"}</b></span>
                   {!t.togri && <span style={{ color: C.textMid }}>To'g'ri: <b style={{ color: C.ok }}>{t.togri_javob}) {q[`option_${t.togri_javob.toLowerCase()}`]}</b></span>}
                 </div>
+                {t.korsatma && <div style={{ marginTop: 8, fontSize: 12.5, color: C.textMid, lineHeight: 1.5 }}>{t.korsatma} Shu turdan yana mashq yuboraman.</div>}
               </div>
             );
           })}
@@ -158,6 +160,21 @@ export default function Vazifalar({ session, setTab }) {
     <div style={{ maxWidth: 620, margin: "0 auto", padding: "18px 16px 30px" }}>
       <div style={{ fontSize: 22, fontWeight: 800, color: C.text }}>Vazifalarim</div>
       <p style={{ fontSize: 13, color: C.textMid, margin: "2px 0 16px" }}>Ustoz tayinlagan uyga vazifa va imtihonlar</p>
+      {mashqlar.length > 0 && (
+        <div style={{ ...karta, padding: "14px 16px 8px" }}>
+          <div style={{ fontSize: 13, fontWeight: 800, color: C.text }}>Mashq qilish kerak <span style={{ fontWeight: 600, color: C.textMid }}>· {mashqlar.length} ta tur</span></div>
+          <p style={{ fontSize: 12, color: C.textMid, margin: "3px 0 8px", lineHeight: 1.5 }}>Shu turdagi masalalardan yana mashq yuboraman. Uch marta ketma-ket to'g'ri ishlasangiz, ro'yxatdan chiqadi.</p>
+          {mashqlar.map((m, k) => (
+            <div key={k} style={{ padding: "8px 0", borderTop: `1px solid ${C.border}` }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700, color: C.text }}>{m.tur}</span>
+                <span style={{ flex: "none", fontSize: 11.5, fontWeight: 700, color: C.primary }}>{m.bosqich} / 3</span>
+              </div>
+              <div style={{ fontSize: 12, color: C.textMid, marginTop: 2 }}>{m.mavzu}{m.misol ? ` · ${m.misol}-misolda tushuntirilgan` : ""}</div>
+            </div>
+          ))}
+        </div>
+      )}
       {reja === "kirish" && <div style={{ ...karta, fontSize: 13, color: C.textMid, lineHeight: 1.6 }}><b style={{ color: C.text }}>Mening rejam.</b> Avval pastdagi kirish testini ishlang: natijasiga qarab qaysi mavzulardan boshlashingiz aniqlanadi va reja shu yerda chiqadi.</div>}
       {Array.isArray(reja) && (
         <div style={{ ...karta, padding: "14px 16px 8px" }}>

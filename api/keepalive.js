@@ -16,6 +16,7 @@ import { runCeo, yakshanbami } from "./_ceo.js";
 import { runMurabbiy } from "./_murabbiy.js";
 import { vazifaEslatma } from "./_vazifa.js";
 import { rejaIsh } from "./_reja.js";
+import { mashqIsh, kunlikIsh } from "./_mashq.js";
 
 // Asia/Tashkent bo'yicha bugungi sana: navbatda kuniga bitta yozuv bo'lishi uchun kalit.
 const bugun = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
@@ -52,6 +53,12 @@ async function nazorat(res) {
       catch (e) {
         if (!/does not exist|schema cache/.test(e.message)) { console.error("shaxsiy reja failed:", e.message); await yoz(db, { agent: "murabbiy", tur: "xato", sarlavha: "Shaxsiy reja ishlamadi", tafsilot: { xato: String(e.message).slice(0, 300) }, kimga: "kod", kalit: `reja-xato:${bugun()}` }); }
       }
+      // Oldin qiynalgan masala turlaridan kichik mashq (3 kun va 1 haftadan keyin qayta so'rash). Jadval yo'q bo'lsa jim o'tadi.
+      try { vazifa = { ...vazifa, mashq: await mashqIsh(db) }; }
+      catch (e) { if (!/does not exist|schema cache/.test(e.message)) console.error("mashq failed:", e.message); }
+      // Kunlik xabar: kechagi natija, mashq qilish kerak bo'lgan turlar, bugungi ish. Bugun xabar olgan o'quvchiga ketmaydi.
+      try { vazifa = { ...vazifa, kunlik: await kunlikIsh(db, (chat_id, text) => tg("sendMessage", { chat_id, text }, { token: botToken })) }; }
+      catch (e) { console.error("kunlik xabar failed:", e.message); }
     }
     const r = await runNazorat(db, (text) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true }), new Date(), toStudent);
     await yoz(db, { agent: "nazoratchi", tur: "hisobot", sarlavha: `Kunlik tekshiruv: ${r.flagged} ta o'quvchi bilan bog'lanish kerak, ${r.nudged} tasiga eslatma yuborildi`, tafsilot: r, kalit: `nazorat:${bugun()}` });

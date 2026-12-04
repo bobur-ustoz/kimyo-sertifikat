@@ -137,3 +137,16 @@ test("kirishSavollar va kirishNatija: savoli kam mavzu testga kirmaydi; javobsiz
   assert.deepEqual(ks.map((q) => q.topic_id), ["a", "a", "a"]);
   assert.deepEqual(kirishNatija(ks, { [ks[0].id]: "A", [ks[1].id]: "A" }), { natija: { a: [2, 3] }, bilgan: [] });
 });
+
+test("kirish testi ishlanmasa: muddatdan 2 kun o'tgach reja birinchi mavzudan boshlanadi", async () => {
+  const db = fakeDb(baza()), sent = [];
+  await yur(db, 0, sent);
+  assert.equal(ali(db).bosqich, "kirish");
+  await yur(db, 4, sent);                                   // muddat 3-kun oxiri: hali kutadi
+  assert.equal(ali(db).bosqich, "kirish");
+  await yur(db, 6, sent);
+  assert.equal(ali(db).bosqich, "dars");
+  assert.equal(ali(db).topic_id, "t1");
+  assert.deepEqual(ali(db).bilgan, []);
+  assert.match(sent.at(-1).text, /o'qish rejasi tayyor/);
+});

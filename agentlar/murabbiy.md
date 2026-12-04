@@ -74,3 +74,12 @@ Bu qoidalar testda tekshiriladi: taqiqlangan so'zlar chiqsa test o'tmaydi.
 ## O'rganilgan saboqlar
 
 (Birinchi haqiqiy xabarlardan keyin to'ldiriladi: o'quvchilar qanday javob berdi, kim `/stop` qildi.)
+
+## Xatolar bilan ishlash (2026-12-03, `api/_mashq.js`; SQL 2026-12-03 da ishga tushirilgan)
+
+- O'quvchi adashgan savolning mavzusi va masala turi eslab qolinadi (`oquvchi_xato`). Turi yozilmagan savol kuzatilmaydi.
+- Ertasi ertalab shu turdan boshqa analog "Mashq: qayta ishlash" nomi bilan boradi (ko'pi bilan 5 savol, qo'lida ochiq ish bo'lsa kutadi).
+- To'g'ri ishlasa 3 kundan keyin, keyin 1 haftadan keyin yana so'raladi; uchalasi to'g'ri bo'lsa yopiladi, adashsa qaytadan boshlanadi.
+- Natijada yechim emas, qisqa ko'rsatma chiqadi: masala turi va u tushuntirilgan asl misol (ustoz qarori, 2026-12-03).
+- O'quvchiga "xato" deyilmaydi: "mashq", "qayta ishlash", "oldin qiynalgan masalalar".
+- Kirish testi muddatdan keyin 2 kun ishlanmasa, reja testsiz, birinchi mavzudan boshlanadi.

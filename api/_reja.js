@@ -25,6 +25,7 @@ export const MIN_SAVOL = 3;                         // shundan kam savol bilan v
 export const VAZIFA_KUN = 2, IMTIHON_KUN = 2;       // muddat
 export const KIRISH_SAVOL = 3, KIRISH_MAX = 30;      // kirish testi: har mavzudan shuncha savol, jami ko'pi bilan
 export const KIRISH_KUN = 3;                        // kirish testining muddati
+export const KIRISH_KUTISH = 2;                     // muddatdan keyin shuncha kun ishlanmasa, reja testsiz boshlanadi
 export const ESLATMA_KUN = 2;                       // dars shuncha kun ko'rilmasa eslatma, keyin yana shuncha kunda
 const DAY = 86400e3;
 const ms = (t) => (t ? new Date(t).getTime() : 0);
@@ -125,13 +126,17 @@ export async function rejaIsh(db, { now = new Date(), send = botSend(), rnd = Ma
     // Kirish testi topshirilgach: bilgan mavzular rejadan chiqadi, qolganidan birinchisi boshlanadi.
     if (row.bosqich === "kirish") {
       const top = row.vazifa_id ? must(await db.from("vazifa_topshiriq").select("holat,javoblar").eq("vazifa_id", row.vazifa_id).eq("student_id", p.id))[0] : null;
-      if (top && top.holat !== "topshirilgan") continue;       // hali ishlanmoqda (muddat eslatmasini vazifaEslatma yuboradi)
-      const idlar = top ? must(await db.from("vazifalar").select("savollar").eq("id", row.vazifa_id))[0]?.savollar || [] : [];
+      const kv = top ? must(await db.from("vazifalar").select("savollar,muddat").eq("id", row.vazifa_id))[0] : null;
+      // Test ishlanmagan: muddatdan keyin yana KIRISH_KUTISH kun kutiladi, so'ng reja hamma mavzudan boshlanadi
+      // (o'quvchi kirish testida abadiy qolib ketmasin; 2026-12-03 da uch o'quvchi shunday turib qolgani ko'rildi).
+      const ishlanmadi = top && top.holat !== "topshirilgan";
+      if (ishlanmadi && (!kv?.muddat || t < ms(kv.muddat) + KIRISH_KUTISH * DAY)) continue;   // hali ishlanmoqda (eslatmani vazifaEslatma yuboradi)
+      const idlar = top && !ishlanmadi ? kv?.savollar || [] : [];
       const { natija, bilgan } = kirishNatija(pool.filter((q) => idlar.includes(q.id)), top?.javoblar || {});
       const m = keyingiMavzu(mavzular, bilgan);
       if (!m) { await saqla({ topic_id: null, bosqich: "tugadi", vazifa_id: null, tugagan: bilgan, bilgan, kirish: natija }); await yoz_(XABAR.tugadi(p)); hisob.tugadi++; continue; }
       await saqla({ topic_id: m.id, bosqich: "dars", vazifa_id: null, tugagan: bilgan, bilgan, kirish: natija, boshlangan_at: now.toISOString(), eslatma_at: null });
-      await yoz_(XABAR.kirishdan(p, m, mavzular.length - bilgan.length, bilgan.length)); hisob.boshlandi++; continue;
+      await yoz_(ishlanmadi ? XABAR.boshlash(p, m, mavzular.length) : XABAR.kirishdan(p, m, mavzular.length - bilgan.length, bilgan.length)); hisob.boshlandi++; continue;
     }
     // Reja tugagan, lekin ustoz yangi mavzu qo'shgan: davom etadi.
     if (row.bosqich === "tugadi") { if (keyingiMavzu(mavzular, row.tugagan)) await otish(); continue; }

@@ -26,9 +26,10 @@ export default function VazifaPanel() {
   const [busy, setBusy] = useState(false);
   const [xabar, setXabar] = useState("");
   const [natija, setNatija] = useState(null);
+  const [xatolar, setXatolar] = useState(null); // qaysi turdagi masalada nechta o'quvchi adashgan
   const [reja, setReja] = useState(null);       // shaxsiy rejalar: mavzular ketma-ketligi va har o'quvchi qayerda
   const yukla = () => ask({ amal: "malumot" }).then(setD).catch((e) => setErr(e.message));
-  useEffect(() => { yukla(); ask({ amal: "reja" }).then(setReja).catch(() => setReja({ yoq: true })); }, []);
+  useEffect(() => { yukla(); ask({ amal: "reja" }).then(setReja).catch(() => setReja({ yoq: true })); ask({ amal: "xatolar" }).then(setXatolar).catch(() => setXatolar({ yoq: true })); }, []);
 
   if (err && !d) return <div style={{ ...card, color: C.danger, fontSize: 13 }}>{err}</div>;
   if (!d) return <div style={{ ...card, fontSize: 13, color: C.textMid }}>Yuklanmoqda…</div>;
@@ -116,6 +117,28 @@ export default function VazifaPanel() {
           {xabar && <span style={{ fontSize: 12.5, color: C.primary, fontWeight: 600 }}>{xabar}</span>}
           {err && <span style={{ fontSize: 12.5, color: C.danger }}>{err}</span>}
         </div>
+      </div>
+
+      <div style={card}>
+        <div style={{ fontSize: 15, fontWeight: 800, color: C.text, marginBottom: 4 }}>Qaysi turdagi masalada adashishyapti</div>
+        <p style={{ fontSize: 12.5, color: C.textMid, margin: "0 0 12px", lineHeight: 1.6 }}>O'quvchi adashgan masala turi eslab qolinadi va shu turdan qayta so'raladi: ertasi, 3 kundan va 1 haftadan keyin. Uchalasi to'g'ri bo'lsa yopiladi.</p>
+        {!xatolar ? <p style={{ fontSize: 12.5, color: C.textMid, margin: 0 }}>Yuklanmoqda…</p>
+          : xatolar.yoq ? <p style={{ fontSize: 12.5, color: C.warning, margin: 0 }}>Jadval hali yaratilmagan (SQL ishga tushirilmagan).</p>
+          : xatolar.turlar.length === 0 ? <p style={{ fontSize: 12.5, color: C.textMid, margin: 0 }}>Hozircha yozilgan xato yo'q.</p> : (
+            <div style={{ border: `1px solid ${C.border}`, borderRadius: 10 }}>
+              <div style={{ display: "flex", gap: 10, padding: "8px 12px", fontSize: 11.5, fontWeight: 700, color: C.textMid, borderBottom: `1px solid ${C.border}` }}>
+                <span style={{ flex: 1 }}>Masala turi</span><span style={{ width: 70, textAlign: "right" }}>Ochiq</span><span style={{ width: 70, textAlign: "right" }}>Yopilgan</span><span style={{ width: 70, textAlign: "right" }}>Xatolar</span>
+              </div>
+              {xatolar.turlar.map((x, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", fontSize: 12.5, borderBottom: i < xatolar.turlar.length - 1 ? `1px solid ${C.border}` : "none" }}>
+                  <span style={{ flex: 1, minWidth: 0 }}><b style={{ color: C.text }}>{x.tur}</b><span style={{ color: C.textMid }}> · {x.mavzu}</span></span>
+                  <span style={{ width: 70, textAlign: "right", fontWeight: 800, color: C.text }}>{x.ochiq} o'quvchi</span>
+                  <span style={{ width: 70, textAlign: "right", color: C.textMid }}>{x.yopilgan}</span>
+                  <span style={{ width: 70, textAlign: "right", color: C.textMid }}>{x.xato_soni}</span>
+                </div>
+              ))}
+            </div>
+          )}
       </div>
 
       <div style={card}>

@@ -1,0 +1,142 @@
+[
+ {
+  "example_number": 1,
+  "tur": "Moldan massa",
+  "analog_savol": "1,5 mol N₂ – azot gazining massasini (g) hisoblang.\nA) 21\nB) 42\nC) 28\nD) 84",
+  "analog_yechim": "m = n·M = 1,5·28 = 42 g.",
+  "analog_javob": "B) 42"
+ },
+ {
+  "example_number": 2,
+  "tur": "Moldan massa",
+  "analog_savol": "0,3 mol Ca₃(PO₄)₂ ning massasini (g) hisoblang.\nA) 62\nB) 31\nC) 124\nD) 93",
+  "analog_yechim": "M = 310; m = 0,3·310 = 93 g.",
+  "analog_javob": "D) 93"
+ },
+ {
+  "example_number": 3,
+  "tur": "Moldan massa",
+  "analog_savol": "0,2 mol Na₂CO₃·10H₂O ning massasini (g) hisoblang.\nA) 57,2\nB) 28,6\nC) 21,2\nD) 143",
+  "analog_yechim": "M = 286; m = 0,2·286 = 57,2 g.",
+  "analog_javob": "A) 57,2"
+ },
+ {
+  "example_number": 4,
+  "tur": "Moldan hajm",
+  "analog_savol": "2,5 mol CO₂ – karbonat angidrid gazining hajmini (n.sh, l) aniqlang.\nA) 22,4\nB) 44,8\nC) 56\nD) 110",
+  "analog_yechim": "V = n·22,4 = 2,5·22,4 = 56 l.",
+  "analog_javob": "C) 56"
+ },
+ {
+  "example_number": 5,
+  "tur": "Massadan mol",
+  "analog_savol": "80 g NaOH – natriy gidroksidning modda miqdorini (mol) hisoblang.\nA) 4\nB) 1\nC) 0,5\nD) 2",
+  "analog_yechim": "n = m/M = 80/40 = 2 mol.",
+  "analog_javob": "D) 2"
+ },
+ {
+  "example_number": 6,
+  "tur": "Massadan mol",
+  "analog_savol": "26,5 g Na₂CO₃ ning modda miqdorini (mol) hisoblang.\nA) 0,25\nB) 0,5\nC) 1\nD) 2,5",
+  "analog_yechim": "M = 106; n = 26,5/106 = 0,25 mol.",
+  "analog_javob": "A) 0,25"
+ },
+ {
+  "example_number": 7,
+  "tur": "Massadan mol",
+  "analog_savol": "160 g SO₃ – oltingugurt(VI) oksidining modda miqdorini (mol) aniqlang.\nA) 2,5\nB) 2\nC) 1\nD) 0,5",
+  "analog_yechim": "M = 80; n = 160/80 = 2 mol.",
+  "analog_javob": "B) 2"
+ },
+ {
+  "example_number": 8,
+  "tur": "Massadan hajm",
+  "analog_savol": "8 g CH₄ – metan gazining hajmini (n.sh, l) aniqlang.\nA) 22,4\nB) 5,6\nC) 11,2\nD) 44,8",
+  "analog_yechim": "n = 8/16 = 0,5 mol; V = 0,5·22,4 = 11,2 l.",
+  "analog_javob": "C) 11,2"
+ },
+ {
+  "example_number": 9,
+  "tur": "Hajmdan mol",
+  "analog_savol": "67,2 litr (n.sh) C₃H₈ – propan gazining modda miqdorini (mol) aniqlang.\nA) 1,5\nB) 6\nC) 2\nD) 3",
+  "analog_yechim": "n = V/22,4 = 67,2/22,4 = 3 mol.",
+  "analog_javob": "D) 3"
+ },
+ {
+  "example_number": 10,
+  "tur": "Hajmdan massa",
+  "analog_savol": "11,2 litr (n.sh) SO₂ – oltingugurt(IV) oksidi gazining massasini (g) aniqlang.\nA) 32\nB) 64\nC) 16\nD) 128",
+  "analog_yechim": "n = 11,2/22,4 = 0,5 mol; m = 0,5·64 = 32 g.",
+  "analog_javob": "A) 32"
+ },
+ {
+  "example_number": 11,
+  "tur": "Moldan molekulalar soni",
+  "analog_savol": "0,5 mol CO₂ – karbonat angidrid tarkibidagi molekulalar sonini toping.\nA) 6,02·10²³\nB) 3,01·10²³\nC) 1,505·10²³\nD) 3,01·10²⁴",
+  "analog_yechim": "N = n·Nₐ = 0,5·6,02·10²³ = 3,01·10²³.",
+  "analog_javob": "B) 3,01·10²³"
+ },
+ {
+  "example_number": 12,
+  "tur": "Moldan molekulalar soni",
+  "analog_savol": "2 mol HCl – vodorod xlorid tarkibidagi molekulalar sonini toping.\nA) 1,806·10²⁴\nB) 6,02·10²³\nC) 1,204·10²⁴\nD) 2,408·10²⁴",
+  "analog_yechim": "N = 2·6,02·10²³ = 1,204·10²⁴.",
+  "analog_javob": "C) 1,204·10²⁴"
+ },
+ {
+  "example_number": 13,
+  "tur": "Massadan molekulalar soni",
+  "analog_savol": "132 g CO₂ ning molekulalar sonini toping.\nA) 6,02·10²³\nB) 1,806·10²⁴\nC) 1,204·10²⁴\nD) 3,612·10²⁴",
+  "analog_yechim": "n = 132/44 = 3 mol; N = 3·6,02·10²³ = 1,806·10²⁴.",
+  "analog_javob": "B) 1,806·10²⁴"
+ },
+ {
+  "example_number": 14,
+  "tur": "Massadan molekulalar soni",
+  "analog_savol": "9,8 g H₃PO₄ – fosfat kislotaning molekulalar sonini toping.\nA) 6,02·10²³\nB) 3,01·10²³\nC) 1,204·10²³\nD) 6,02·10²²",
+  "analog_yechim": "n = 9,8/98 = 0,1 mol; N = 0,1·6,02·10²³ = 6,02·10²².",
+  "analog_javob": "D) 6,02·10²²"
+ },
+ {
+  "example_number": 15,
+  "tur": "Hajmdan molekulalar soni",
+  "analog_savol": "5,6 litr (n.sh) O₂ – kislorod gazida nechta molekula bor?\nA) 1,505·10²³\nB) 3,01·10²³\nC) 6,02·10²³\nD) 1,505·10²⁴",
+  "analog_yechim": "n = 5,6/22,4 = 0,25 mol; N = 0,25·6,02·10²³ = 1,505·10²³.",
+  "analog_javob": "A) 1,505·10²³"
+ },
+ {
+  "example_number": 16,
+  "tur": "Massadan atomlar soni",
+  "analog_savol": "34 g NH₃ – ammiak tarkibidagi atomlar sonini toping.\nA) 1,204·10²⁴\nB) 3,612·10²⁴\nC) 4,816·10²⁴\nD) 2,408·10²⁴",
+  "analog_yechim": "n = 34/17 = 2 mol; bitta molekulada 4 ta atom; 8 mol atom = 4,816·10²⁴.",
+  "analog_javob": "C) 4,816·10²⁴"
+ },
+ {
+  "example_number": 17,
+  "tur": "Massadan atomlar soni",
+  "analog_savol": "14,8 g Ca(OH)₂ tarkibidagi atomlar sonini toping.\nA) 1,204·10²³\nB) 6,02·10²³\nC) 3,01·10²³\nD) 1,204·10²⁴",
+  "analog_yechim": "n = 14,8/74 = 0,2 mol; bitta formula birligida 5 ta atom; 1 mol atom = 6,02·10²³.",
+  "analog_javob": "B) 6,02·10²³"
+ },
+ {
+  "example_number": 18,
+  "tur": "Massadan bitta element atomlari soni",
+  "analog_savol": "126 g HNO₃ – nitrat kislota tarkibidagi kislorod atomlar sonini toping.\nA) 1,204·10²⁴\nB) 2,408·10²⁴\nC) 1,806·10²⁴\nD) 3,612·10²⁴",
+  "analog_yechim": "n = 126/63 = 2 mol; har molekulada 3 ta O; 6 mol O = 3,612·10²⁴.",
+  "analog_javob": "D) 3,612·10²⁴"
+ },
+ {
+  "example_number": 19,
+  "tur": "Massadan bitta element atomlari soni",
+  "analog_savol": "25 g CuSO₄·5H₂O tarkibidagi kislorod atomlar sonini toping.\nA) 2,408·10²³\nB) 5,418·10²³\nC) 3,01·10²³\nD) 6,02·10²²",
+  "analog_yechim": "n = 25/250 = 0,1 mol; 4 + 5 = 9 ta O; 0,9 mol O = 5,418·10²³.",
+  "analog_javob": "B) 5,418·10²³"
+ },
+ {
+  "example_number": 20,
+  "tur": "Hajmdan atomlar soni",
+  "analog_savol": "11,2 litr (n.sh) NH₃ – ammiak gazida nechta atom bor?\nA) 3,01·10²³\nB) 9,03·10²³\nC) 1,204·10²⁴\nD) 2,408·10²⁴",
+  "analog_yechim": "n = 11,2/22,4 = 0,5 mol; har molekulada 4 ta atom; 2 mol atom = 1,204·10²⁴.",
+  "analog_javob": "C) 1,204·10²⁴"
+ }
+]

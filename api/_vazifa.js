@@ -20,6 +20,7 @@ import { createClient } from "@supabase/supabase-js";
 import { yoz } from "./_navbat.js";
 import { tg, escapeHtml } from "./_telegram.js";
 import { rejaOquvchi, rejaAdmin } from "./_reja.js";
+import { xatoYoz, korsatmaMatn, mashqOquvchi, xatoJamlama } from "./_mashq.js";
 
 export const TURLAR = ["uyga", "imtihon"];
 export const SONI_MAX = 43, OQUVCHI_MAX = 500, NOM_MAX = 120;
@@ -73,7 +74,9 @@ export function javobTozala(javoblar, idlar) {
 
 // Tekshiruv. Javob berilmagan savol xato hisoblanadi.
 export function bahola(questions, javoblar) {
-  const tafsil = questions.map((q) => ({ id: q.id, tanlangan: javoblar[q.id] || null, togri_javob: q.correct_option, togri: javoblar[q.id] === q.correct_option }));
+  // Xato chiqqan va turi ma'lum savolga qisqa ko'rsatma qo'shiladi (yechim emas: xato turi va tushuntirilgan asl misol).
+  const tafsil = questions.map((q) => { const togri = javoblar[q.id] === q.correct_option;
+    return { id: q.id, tanlangan: javoblar[q.id] || null, togri_javob: q.correct_option, togri, ...(!togri && q.tur ? { korsatma: korsatmaMatn({ tur: q.tur, mavzu: q.mavzu_nom, misol: q.misol }) } : {}) }; });
   return { togri: tafsil.filter((t) => t.togri).length, jami: questions.length, tafsil };
 }
 
@@ -132,28 +135,41 @@ export const faylNomi = (nom) => `${String(nom).replace(/[^\p{L}\p{N}-]+/gu, "_"
 
 // ---------------------------------------------------------------- o'quvchi
 
-// Vazifadagi savollarni (analog id lari) ikki jadvaldan o'qib, saqlangan tartibda qaytaradi.
+// Dars misollarining analoglari. `tur` ustuni hali qo'shilmagan bazada ham ishlaydi (ustunsiz qayta o'qiydi).
+async function mavzuAnaloglar(db, idlar) {
+  const q = (cols) => { const x = db.from("topic_example_analogs").select(cols); return idlar ? x.in("example_id", idlar) : x.limit(20000); };
+  const r = await q("example_id,analog_savol,analog_javob,tur");
+  return r.error ? optional(await q("example_id,analog_savol,analog_javob")) : r.data || [];
+}
+const mavzuSavol = (r, ex, nom) => { const q = analogSavol({ id: r.example_id, savol: r.analog_savol, javob: r.analog_javob }), e = ex.get(r.example_id);
+  return q && e ? { ...q, topic_id: e.topic_id, example_id: r.example_id, ...(r.tur ? { tur: r.tur, misol: e.example_number, mavzu_nom: nom?.get(e.topic_id) } : {}) } : q; };
+
+// Vazifadagi savollarni (analog id lari) ikki jadvaldan o'qib, saqlangan tartibda qaytaradi. Dars misoli analogida
+// mavzu, masala turi va asl misol raqami ham bo'ladi (xatolarni kuzatish va qisqa ko'rsatma uchun; o'quvchiga ketmaydi).
 async function savollarTartibda(db, idlar) {
-  const [a, m] = await Promise.all([
+  const [a, m, ex, tp] = await Promise.all([
     db.from("analog_questions").select("id,savol,formula,javob").in("id", idlar).then(must),
-    db.from("topic_example_analogs").select("example_id,analog_savol,analog_javob").in("example_id", idlar).then(optional),
+    mavzuAnaloglar(db, idlar),
+    db.from("topic_examples").select("id,topic_id,example_number").in("id", idlar).then(optional),
+    db.from("topics").select("id,name").then(optional),
   ]);
-  const by = new Map([...a.map(analogSavol), ...m.map((r) => analogSavol({ id: r.example_id, savol: r.analog_savol, javob: r.analog_javob }))].filter(Boolean).map((q) => [q.id, q]));
+  const exBy = new Map(ex.map((e) => [e.id, e])), nom = new Map(tp.map((t) => [t.id, t.name]));
+  const by = new Map([...a.map(analogSavol), ...m.map((r) => mavzuSavol(r, exBy, nom) || analogSavol({ id: r.example_id, savol: r.analog_savol, javob: r.analog_javob }))].filter(Boolean).map((q) => [q.id, q]));
   return idlar.map((id) => by.get(id)).filter(Boolean);
 }
 
-// Ishlatsa bo'ladigan hamma analoglar, qaysi variant yoki dars mavzusiga tegishli ekani bilan. -> [{ ...savol, variant_id | topic_id }]
+// Ishlatsa bo'ladigan hamma analoglar, qaysi variant yoki dars mavzusiga tegishli ekani bilan. -> [{ ...savol, variant_id | topic_id, tur? }]
 export async function havza(db) {
   const [a, qs, m, ex] = await Promise.all([
     db.from("analog_questions").select("id,question_id,savol,formula,javob,is_approved").eq("is_approved", true).limit(20000).then(must),
     db.from("questions").select("id,variant_id").limit(20000).then(must),
-    db.from("topic_example_analogs").select("example_id,analog_savol,analog_javob").limit(20000).then(optional),
-    db.from("topic_examples").select("id,topic_id").limit(20000).then(optional),
+    mavzuAnaloglar(db, null),
+    db.from("topic_examples").select("id,topic_id,example_number").limit(20000).then(optional),
   ]);
-  const varBy = new Map(qs.map((q) => [q.id, q.variant_id])), topBy = new Map(ex.map((e) => [e.id, e.topic_id]));
+  const varBy = new Map(qs.map((q) => [q.id, q.variant_id])), exBy = new Map(ex.map((e) => [e.id, e]));
   return [
     ...a.map((r) => { const q = analogSavol(r); return q && varBy.has(r.question_id) ? { ...q, variant_id: varBy.get(r.question_id) } : null; }),
-    ...m.map((r) => { const q = analogSavol({ id: r.example_id, savol: r.analog_savol, javob: r.analog_javob }); return q && topBy.has(r.example_id) ? { ...q, topic_id: topBy.get(r.example_id) } : null; }),
+    ...m.map((r) => (exBy.has(r.example_id) ? mavzuSavol(r, exBy) : null)),
   ].filter(Boolean);
 }
 
@@ -163,14 +179,15 @@ export async function oquvchiAmal(db, userId, body = {}, { now = new Date() } = 
   if (amal === "vazifa-reja") return { status: 200, body: await rejaOquvchi(db, userId) };       // "Mening rejam": mavzular va qayerda turgani
   if (amal === "vazifa-royxat") {
     const tops = must(await db.from("vazifa_topshiriq").select("vazifa_id,holat,javoblar,togri,jami,topshirilgan_at").eq("student_id", userId));
-    if (!tops.length) return { status: 200, body: { vazifalar: [] } };
+    const { mashqlar } = await mashqOquvchi(db, userId);       // "Mashq qilish kerak": qayta ishlanadigan masala turlari
+    if (!tops.length) return { status: 200, body: { vazifalar: [], mashqlar } };
     const vs = must(await db.from("vazifalar").select("id,tur,nom,mavzu,savollar,muddat,created_at").in("id", tops.map((t) => t.vazifa_id)));
     const vazifalar = vs.map((v) => {
       const t = tops.find((x) => x.vazifa_id === v.id);
       return { id: v.id, tur: v.tur, nom: v.nom, mavzu: v.mavzu, soni: v.savollar.length, muddat: v.muddat, holat: holat(v, t, now),
         javob_berilgan: berilganSoni(t.javoblar), togri: t.togri, jami: t.jami, topshirilgan_at: t.topshirilgan_at, created_at: v.created_at };
     }).sort((a, b) => (a.holat === "bajarildi") - (b.holat === "bajarildi") || ms(b.created_at) - ms(a.created_at));
-    return { status: 200, body: { vazifalar } };
+    return { status: 200, body: { vazifalar, mashqlar } };
   }
 
   const id = Number(body.id);
@@ -199,6 +216,7 @@ export async function oquvchiAmal(db, userId, body = {}, { now = new Date() } = 
     // Egallash: ikki marta bosilsa ham bir marta topshiriladi.
     const oldim = must(await db.from("vazifa_topshiriq").update({ javoblar, holat: "topshirilgan", togri: natija.togri, jami: natija.jami, topshirilgan_at: now.toISOString() }).eq("id", top.id).neq("holat", "topshirilgan").select("id"));
     if (!oldim.length) return { status: 409, body: { error: "Bu vazifa topshirilgan" } };
+    await xatoYoz(db, userId, qs, natija, { now });
     // Javoblar umumiy `answers` jadvaliga yozilmaydi: u variant savollari uchun, bu yerda esa ularning analoglari.
     return { status: 200, body: { ok: true, natija } };
   }
@@ -308,6 +326,7 @@ export async function adminAmal(db, adminId, body = {}, { now = new Date(), send
     } };
   }
 
+  if (body.amal === "xatolar") return { status: 200, body: await xatoJamlama(db) };             // qaysi turdagi masalada ko'pchilik adashyapti
   if (body.amal === "reja") return { status: 200, body: await rejaAdmin(db, { now }) };          // shaxsiy rejalar: mavzular va har o'quvchi qayerda
   if (body.amal === "natija") {
     const id = Number(body.id);
@@ -375,7 +394,7 @@ export function savolEkrani(v, q, idx, jami, matn = false) {
 export function hukmEkrani(v, q, idx, tanlangan, oxirgi, natija, site, matn = false) {
   const ok = tanlangan === q.correct_option, t = q.correct_option;
   let text = `<b>${escapeHtml(v.nom)}</b>\n\n<b>${idx + 1}-savol.</b>${matn ? ` ${escapeHtml(q.question_text)}` : ""}\nSizning javobingiz: <b>${tanlangan})</b> ${escapeHtml(q[`option_${tanlangan.toLowerCase()}`])}\n`
-    + (ok ? "✅ <b>To'g'ri!</b>" : `❌ <b>Noto'g'ri.</b> To'g'ri javob: <b>${t})</b> ${escapeHtml(q[`option_${t.toLowerCase()}`])}`);
+    + (ok ? "✅ <b>To'g'ri!</b>" : `❌ <b>Noto'g'ri.</b> To'g'ri javob: <b>${t})</b> ${escapeHtml(q[`option_${t.toLowerCase()}`])}` + (q.tur ? `\n<i>${escapeHtml(korsatmaMatn({ tur: q.tur, mavzu: q.mavzu_nom, misol: q.misol }))}</i>` : ""));
   if (!oxirgi) return { text, reply_markup: kb([{ text: "Keyingi ▶", callback_data: `vz:n:${v.id}${matn ? ":m" : ""}` }]) };
   const foiz = Math.round((natija.togri / natija.jami) * 100);
   text += `\n\n🎯 <b>Vazifa topshirildi: ${natija.togri} / ${natija.jami}</b>\n${foiz >= 80 ? "Barakalla, yaxshi natija." : foiz >= 50 ? "Yomon emas. Xato chiqqan savollarni yana bir ko'rib chiqing." : "Xavotir olmang. Mavzuni yana bir ko'rib chiqing, tushunmagan joyingizni shu yerga yozing."}`;
@@ -396,7 +415,7 @@ export function javobHarflari(text) {
 const qatorlar = (harflar) => [...harflar].map((h, i) => `${i + 1}-${h}`).join("  ");
 export function natijaEkrani(v, natija, site) {
   const foiz = Math.round((natija.togri / natija.jami) * 100);
-  const satr = natija.tafsil.map((t, i) => `${i + 1}. ${t.togri ? "✅" : "❌"} ${t.tanlangan || "—"}${t.togri ? "" : ` (to'g'ri: ${t.togri_javob})`}`).join("\n");
+  const satr = natija.tafsil.map((t, i) => `${i + 1}. ${t.togri ? "✅" : "❌"} ${t.tanlangan || "—"}${t.togri ? "" : ` (to'g'ri: ${t.togri_javob})`}${t.korsatma ? `\n    <i>${escapeHtml(t.korsatma)}</i>` : ""}`).join("\n");
   return { text: `<b>${escapeHtml(v.nom)}</b>\n\n🎯 <b>Natija: ${natija.togri} / ${natija.jami}</b>\n\n${satr}\n\n${foiz >= 80 ? "Barakalla, yaxshi natija." : foiz >= 50 ? "Yomon emas. Xato chiqqan savollarni yana bir ko'rib chiqing." : "Xavotir olmang. Mavzuni yana bir ko'rib chiqing, tushunmagan joyingizni shu yerga yozing."}`,
     reply_markup: kb([{ text: "Natijani saytda ko'rish", url: `${site}/#vazifa` }]) };
 }
@@ -473,6 +492,7 @@ export async function vazifaTugma(db, send, cq, { now = new Date(), site = sayt(
     const natija = bahola(qs, yangi);
     const yozildi = must(await db.from("vazifa_topshiriq").update({ javoblar: yangi, holat: "topshirilgan", togri: natija.togri, jami: natija.jami, topshirilgan_at: now.toISOString() }).eq("id", top.id).neq("holat", "topshirilgan").select("id"));
     if (!yozildi.length) return ack("Bu vazifa topshirilgan.");
+    await xatoYoz(db, lead.linked_user_id, qs, natija, { now });
     await ack();
     return korsat(natijaEkrani(v, natija, site));
   }
@@ -488,6 +508,7 @@ export async function vazifaTugma(db, send, cq, { now = new Date(), site = sayt(
       ? { holat: "topshirilgan", togri: natija.togri, jami: natija.jami, topshirilgan_at: now.toISOString() }
       : { holat: "boshlangan", ...(top.holat === "berilgan" ? { boshlangan_at: now.toISOString() } : {}) }) }).eq("id", top.id).neq("holat", "topshirilgan").select("id"));
     if (!yozildi.length) return ack("Bu vazifa topshirilgan.");
+    if (oxirgi) await xatoYoz(db, lead.linked_user_id, qs, natija, { now });
     await ack();
     return korsat(hukmEkrani(v, q, idx, harf, oxirgi, natija, site, matn));
   }
@@ -497,6 +518,7 @@ export async function vazifaTugma(db, send, cq, { now = new Date(), site = sayt(
     const natija = bahola(qs, javoblar);
     const yozildi = must(await db.from("vazifa_topshiriq").update({ holat: "topshirilgan", togri: natija.togri, jami: natija.jami, topshirilgan_at: now.toISOString() }).eq("id", top.id).neq("holat", "topshirilgan").select("id"));
     if (!yozildi.length) return;
+    await xatoYoz(db, lead.linked_user_id, qs, natija, { now });
     return korsat({ text: `<b>${escapeHtml(v.nom)}</b>\n\n🎯 <b>Vazifa topshirildi: ${natija.togri} / ${natija.jami}</b>`, reply_markup: kb([{ text: "Natijani saytda ko'rish", url: `${site}/#vazifa` }]) }, true);
   }
 }

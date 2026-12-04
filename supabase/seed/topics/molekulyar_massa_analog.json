@@ -1,0 +1,58 @@
+[
+ {
+  "example_number": 1,
+  "tur": "Nomdan formula tuzib Mr hisoblash",
+  "analog_savol": "Temir(III)-sulfatning nisbiy molekulyar massasini ko'rsating.\nA) 344\nB) 400\nC) 304\nD) 352",
+  "analog_yechim": "Fe₂(SO₄)₃: 2·56 + 3·(32 + 64) = 400.",
+  "analog_javob": "B) 400"
+ },
+ {
+  "example_number": 2,
+  "tur": "Nomdan formula tuzib Mr hisoblash",
+  "analog_savol": "Kalsiy nitratning nisbiy molekulyar massasini ko'rsating.\nA) 102\nB) 148\nC) 164\nD) 226",
+  "analog_yechim": "Ca(NO₃)₂: 40 + 2·(14 + 48) = 164.",
+  "analog_javob": "C) 164"
+ },
+ {
+  "example_number": 3,
+  "tur": "Kristallogidrat Mr",
+  "analog_savol": "CaCl₂·6H₂O tarkibli kristallogidratning nisbiy molekulyar massasini ko'rsating.\nA) 111\nB) 129\nC) 183\nD) 219",
+  "analog_yechim": "CaCl₂ = 111; 6H₂O = 108; jami 219.",
+  "analog_javob": "D) 219"
+ },
+ {
+  "example_number": 4,
+  "tur": "Kristallogidrat Mr",
+  "analog_savol": "MgSO₄·7H₂O tarkibli kristallogidratning nisbiy molekulyar massasini ko'rsating.\nA) 246\nB) 120\nC) 138\nD) 228",
+  "analog_yechim": "MgSO₄ = 120; 7H₂O = 126; jami 246.",
+  "analog_javob": "A) 246"
+ },
+ {
+  "example_number": 5,
+  "tur": "Nomdan formula tuzib Mr hisoblash",
+  "analog_savol": "Kaliy dixromatning nisbiy molekulyar massasini ko'rsating.\nA) 262\nB) 216\nC) 294\nD) 255",
+  "analog_yechim": "K₂Cr₂O₇: 2·39 + 2·52 + 7·16 = 294.",
+  "analog_javob": "C) 294"
+ },
+ {
+  "example_number": 6,
+  "tur": "Kristallogidrat Mr",
+  "analog_savol": "Na₂SO₄·10H₂O tarkibli kristallogidratning nisbiy molekulyar massasini ko'rsating.\nA) 142\nB) 322\nC) 160\nD) 304",
+  "analog_yechim": "Na₂SO₄ = 142; 10H₂O = 180; jami 322.",
+  "analog_javob": "B) 322"
+ },
+ {
+  "example_number": 7,
+  "tur": "Kristallogidrat Mr",
+  "analog_savol": "Al₂(SO₄)₃·18H₂O tarkibli kristallogidratning nisbiy molekulyar massasini ko'rsating.\nA) 342\nB) 360\nC) 648\nD) 666",
+  "analog_yechim": "Al₂(SO₄)₃ = 342; 18H₂O = 324; jami 666.",
+  "analog_javob": "D) 666"
+ },
+ {
+  "example_number": 8,
+  "tur": "Mr dan noma'lum elementni topish",
+  "analog_savol": "X(NO₃)₂·6H₂O tarkibli kristallogidratning nisbiy molekulyar massasi 256 ga teng bo'lsa, noma'lum metallni aniqlang.\nA) Ca\nB) Mg\nC) Zn\nD) Cu",
+  "analog_yechim": "X = 256 − 6·18 − 2·62 = 24. Bu magniy.",
+  "analog_javob": "B) Mg"
+ }
+]
